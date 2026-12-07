@@ -10,15 +10,15 @@ for i,(r,c)in enumerate(RC):
    r2,c2=r+2*x,c+2*y
    if 0<=r2<8 and 0<=c2<8:J[i][d]=r2*4+c2//2
 NM=["abcdefgh"[c]+str(r+1)for r,c in RC]
-FW={'b':(0,1),'w':(2,3)};LR={'b':7,'w':0}
+FW={'b':(0,1),'w':(2,3)};LR={'b':7,'w':0};K4=(0,1,2,3)
 def caps(b,i,p,s,path,out):
  en='wW'if s=='b'else'bB';ex=False
- for d in(range(4)if p.isupper()else FW[s]):
+ for d in(K4 if p!=s else FW[s]):
   m=S[i][d];l=J[i][d]
   if m<0 or l<0:continue
   if b[m]in en and b[l]=='.':
    ex=True;n=b[:];n[i]='.';n[m]='.'
-   cr=p.islower()and RC[l][0]==LR[s]
+   cr=p==s and RC[l][0]==LR[s]
    n[l]=p.upper()if cr else p;np=path+(l,)
    if cr:out.append((np,n))
    else:caps(n,l,n[l],s,np,out)
@@ -32,23 +32,24 @@ def moves(b,s):
  for i in range(32):
   p=b[i]
   if p not in o:continue
-  for d in(range(4)if p.isupper()else FW[s]):
+  for d in(K4 if p!=s else FW[s]):
    t=S[i][d]
    if t>=0 and b[t]=='.':
-    n=b[:];n[i]='.';n[t]=p.upper()if p.islower()and RC[t][0]==LR[s]else p
+    n=b[:];n[i]='.';n[t]=p.upper()if p==s and RC[t][0]==LR[s]else p
     out.append(((i,t),n))
  return out
 def iscap(p):return abs(RC[p[1]][0]-RC[p[0]][0])==2
 RB=[0,4,8,12,18,26,36,0]
+EB=[100+RB[r]+(4 if 2<=c<=5 else 0)for r,c in RC]
+EW=[100+RB[7-r]+(4 if 2<=c<=5 else 0)for r,c in RC]
+KB=[175+int((6-abs(3.5-r)-abs(3.5-c))*2)for r,c in RC]
 def ev(b,s):
  v=0;m=0;n=0
  for i,p in enumerate(b):
-  if p=='.':continue
-  n+=1;r,c=RC[i]
-  if p=='b':v+=100+RB[r]+(4 if 2<=c<=5 else 0);m+=100
-  elif p=='w':v-=100+RB[7-r]+(4 if 2<=c<=5 else 0);m-=100
-  elif p=='B':v+=175+int((6-abs(3.5-r)-abs(3.5-c))*2);m+=175
-  else:v-=175+int((6-abs(3.5-r)-abs(3.5-c))*2);m-=175
+  if p=='b':v+=EB[i];m+=100;n+=1
+  elif p=='w':v-=EW[i];m-=100;n+=1
+  elif p=='B':v+=KB[i];m+=175;n+=1
+  elif p=='W':v-=KB[i];m-=175;n+=1
  v+=m*(24-n)//16
  if n<=8 and m:
   kb=next((RC[i]for i,p in enumerate(b)if p=='B'),None);kw=next((RC[i]for i,p in enumerate(b)if p=='W'),None)
